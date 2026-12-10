@@ -101,7 +101,7 @@ We operate one production plant in central New Jersey with six production lines:
 Our sustainability work is led by one EHS and Sustainability Manager.
 [Page 2]
 Why waste matters to us: our largest retail customer now scores suppliers on waste, landfill and hauling costs in New Jersey keep rising, and food we throw away is ingredients and labor we already paid for.
-Commitment 1: we have committed to our largest retail customer to reach 75% waste diversion by the end of fiscal year 2028.
+Commitment 1: we have committed to our largest retail customer to reach 75% waste diversion by 2030.
 Commitment 2: we aim to cut the food waste our operations generate by 50% by 2030 against our fiscal year 2026 baseline, in line with UN Sustainable Development Goal Target 12.3.
 In fiscal year 2026 the company diverted about 38% of its waste from landfill.`;
 const SAMPLE_FACILITY = `[Page 1]
@@ -141,6 +141,7 @@ const money = n => (n<0?"−$":"$")+Math.round(Math.abs(n)).toLocaleString("en-U
 const tn = n => n.toLocaleString("en-US",{maximumFractionDigits:1})+" t";
 const pct = n => n.toFixed(1)+"%";
 const RUNGS=[["Prevent",["Prevention"]],["Reuse",["Reuse","Redistribution"]],["Recycle",["Recycling"]],["Recover",["Diversion"]]];
+const rungName = cat => (RUNGS.find(r=>r[1].includes(cat))||[cat])[0];
 const ladder = cat => `<div class="ladder" role="img" aria-label="Waste hierarchy: ${esc(cat)}" title="Waste hierarchy: ${esc(cat)} (most preferred on the left)">${RUNGS.map(([lab,cats])=>`<span class="${cats.includes(cat)?"on":""}">${lab}</span>`).join("")}</div>`;
 function streamBars(c,i){
   const ks=c.streams.filter(streamKnown); if(!ks.length) return `<p class="note">None of your ticked streams</p>`;
@@ -577,7 +578,7 @@ Return:
 - claims: up to 10 other useful facts (facilities, products, waste performance figures), each with a verbatim quote, max 25 words.
 - budget: a capital budget stated for waste or sustainability projects, as low and high US dollar numbers (equal if one figure), with a verbatim quote; null if none is stated.
 - constraints: other stated limits on waste projects (for example, a required payback or food safety review), each with a verbatim quote.
-Reply with only JSON: {"profile":{"name":"","summary":"","sector":"","size":""},"budget":{"low_usd":null,"high_usd":null,"quote":""},"constraints":[{"key":"notes","value":"short text","quote":""}],"goals":[{"text":"goal in plain words, under 25 words","metric":"diversion","target_pct":75,"deadline":"FY2028","baseline_year":null,"scope":"company","framework":null,"quote":""}],"claims":[{"text":"","scope":"company","category":"facilities|products|performance|other","quote":""}],"issues":["ambiguities or conflicts, under 25 words"],"instructions_found":[]}
+Reply with only JSON: {"profile":{"name":"","summary":"","sector":"","size":""},"budget":{"low_usd":null,"high_usd":null,"quote":""},"constraints":[{"key":"notes","value":"short text","quote":""}],"goals":[{"text":"goal in plain words, under 25 words","metric":"diversion","target_pct":75,"deadline":"2030","baseline_year":null,"scope":"company","framework":null,"quote":""}],"claims":[{"text":"","scope":"company","category":"facilities|products|performance|other","quote":""}],"issues":["ambiguities or conflicts, under 25 words"],"instructions_found":[]}
 Source: ${S.company.srcLabel||"(no title)"} ${S.company.srcUrl?"("+S.company.srcUrl+")":""}
 <<<
 ${text}
@@ -1004,7 +1005,7 @@ function goalDetails(ix,found,i,open){
     <details class="more" data-key="gd-${g.id}" ${open||!goalOk(g)?"open":""}><summary>Edit details</summary><div class="grid3" style="margin-top:8px">
     <label class="fld">Metric<select data-g="${ix}|metric">${Object.entries(METRICS).map(([k,m])=>`<option value="${k}" ${g.metric===k?"selected":""}>${m.name}</option>`).join("")}</select></label>
     ${g.metric==="other"?`<label class="fld">Goal<input type="text" data-g="${ix}|text" value="${esc(g.text)}"></label>`:`<label class="fld">Target (%)<input type="number" min="0" max="100" step="any" data-g="${ix}|target" value="${esc(g.target)}"></label>`}
-    <label class="fld">Deadline<input type="text" data-g="${ix}|deadline" value="${esc(g.deadline)}" placeholder="e.g. FY2028"></label>
+    <label class="fld">Deadline<input type="text" data-g="${ix}|deadline" value="${esc(g.deadline)}" placeholder="e.g. 2030"></label>
     <label class="fld">Baseline year<input type="text" data-g="${ix}|baseYear" value="${esc(g.baseYear)}" placeholder="e.g. FY2026"></label>
     <label class="fld">Supports company goal<select data-g="${ix}|link"><option value="">Facility only</option>${found.map(f=>`<option value="${f.id}" ${g.link===f.id?"selected":""}>${esc(f.text.length>50?f.text.slice(0,48)+"…":f.text)}</option>`).join("")}</select></label>
     <label class="fld">Framework label<select data-g="${ix}|framework">${FRAMEWORKS.map(f=>`<option value="${esc(f)}" ${g.framework===f?"selected":""}>${f||"None"}</option>`).join("")}</select></label></div>
@@ -1313,7 +1314,7 @@ function vEvaluate(){
   let o=head("Evaluate · 04","Evaluation","Every number below is computed by fixed formulas from your inputs and the catalog. Open a row to see how.");
   o+=preEval();
   o+=`<div class="tabs" role="tablist">${S.selected.map(s=>`<button class="tab" role="tab" data-act="focus" data-id="${s}" aria-selected="${s===id}">${esc(nameOf(s))}</button>`).join("")}</div>`;
-  o+=`<section class="panel"><div class="row between"><h2>${esc(nameOf(id))}</h2>${user?tag("user","User-proposed"):`<span class="tag t-unverified">${c.cat}</span>`}</div>
+  o+=`<section class="panel"><div class="row between"><h2>${esc(nameOf(id))}</h2>${user?tag("user","User-proposed"):`<span class="tag t-unverified">${esc(rungName(c.cat))}</span>`}</div>
     ${el&&el.hard?`<div class="alert"><b>Hard constraint.</b> ${esc(el.hard)} No weighting can override this.</div>`:""}
     ${!user&&regOf(id).status!=="na"?`<div class="${regOf(id).status==="mandatory"?"infomsg":regOf(id).status==="unverified"?"alert":"okmsg"}"><b>Regulatory:</b> ${esc(regOf(id).text)}</div>`:""}
     ${interactNote(id)?`<div class="infomsg">${esc(interactNote(id))}</div>`:""}
@@ -1665,7 +1666,7 @@ function renderCompareBody(){
   const g=M.g, gr=cols.map(id=>g?goalWith(g,id,i):{st:"na"}), pts=gr.map(r=>r.st==="ok"?r.after-r.before:null), bp=best(pts,1);
   const Fs=cols.map(id=>evs[id].F), Es=cols.map(id=>evs[id].E);
   const head=`<div class="cg-head" style="${gc}"><div class="cg-cell note">Ranked by your weights</div>${cols.map(id=>{ const r=order.indexOf(id), cp=composite(evs[id],S.w), ch=S.preferred===id;
-    return `<div class="cg-cell cg-opt ${ch?"chosen":""}"><div class="row between"><span class="oc-rank">${r>=0?"#"+(r+1):isMandatory(id)?"Required":"Not ranked"}</span><button class="op-x" data-act="cmpRemove" data-id="${id}" aria-label="Remove ${esc(nameOf(id))}">×</button></div><span class="tag t-unverified" style="align-self:flex-start">${esc(CAT[id].cat)}</span><b>${esc(nameOf(id))}</b>
+    return `<div class="cg-cell cg-opt ${ch?"chosen":""}"><div class="row between"><span class="oc-rank">${r>=0?"#"+(r+1):isMandatory(id)?"Required":"Not ranked"}</span><button class="op-x" data-act="cmpRemove" data-id="${id}" aria-label="Remove ${esc(nameOf(id))}">×</button></div><span class="tag t-unverified" style="align-self:flex-start">${esc(rungName(CAT[id].cat))}</span><b>${esc(nameOf(id))}</b>
       <span class="note">${isBlocked(id)?esc(eligibility(id).hard):cp.v!=null?`<b class="num">${cp.v.toFixed(2)}</b> / 5 preference`:esc(cp.reason||"")}</span>
       <button class="btn small ${ch?"":"primary"}" data-act="cmpChoose" data-id="${id}" aria-pressed="${ch}" ${isBlocked(id)?"disabled":""}>${ch?"✓ Chosen":"Choose this"}</button></div>`; }).join("")}</div>`;
   let o=head;
@@ -2012,7 +2013,7 @@ function startBlank(){ const keep=T.save; S=fresh(); T.image=null; T.exWarn=""; 
 const DEMO_READ = {
   profile:{summary:"Privately held New Jersey food manufacturer (about 320 employees, about $95 million revenue) making refrigerated soups, sauces and ready meals for retailer private labels, from one plant with six production lines.", sector:"Food and beverage manufacturing (refrigerated prepared foods)", size:"About 320 employees; about $95 million revenue"},
   goals:[
-    {text:"Reach 75% waste diversion by the end of fiscal year 2028 (commitment to largest retail customer)", metric:"diversion", target:"75", deadline:"FY2028", baseYear:"", framework:"Customer requirement", quote:"reach 75% waste diversion by the end of fiscal year 2028"},
+    {text:"Reach 75% waste diversion by 2030 (commitment to largest retail customer)", metric:"diversion", target:"75", deadline:"2030", baseYear:"", framework:"Customer requirement", quote:"reach 75% waste diversion by 2030"},
     {text:"Cut food waste generated across operations by 50% by 2030 against the FY2026 baseline", metric:"food_reduction", target:"50", deadline:"2030", baseYear:"FY2026", framework:"SDG Target 12.3", quote:"cut the food waste our operations generate by 50% by 2030 against our fiscal year 2026 baseline"}],
   claims:[
     {text:"The company diverted about 38% of its waste from landfill in FY2026", category:"performance", quote:"In fiscal year 2026 the company diverted about 38% of its waste from landfill"},
